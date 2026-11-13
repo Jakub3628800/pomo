@@ -1,0 +1,19 @@
+// Add "custom/pomo" to a modules-* list in ~/.config/waybar/config, and this
+// module definition next to the others. The module is hidden while no
+// session runs: waybar hides a module whose formatted text is empty, so the
+// icons carry their own trailing space instead of the format.
+"custom/pomo": {
+    "exec": "pomo status --follow --waybar",
+    "return-type": "json",
+    "format": "{icon}{}",
+    "format-icons": {
+        "running": "🍅 ",
+        "paused": "⏸ "
+    },
+    "on-click": "pomo pause --toggle",
+    "on-click-right": "pomo stop"
+}
+
+// Optional styling in ~/.config/waybar/style.css:
+//
+//   #custom-pomo.paused { opacity: 0.6; }

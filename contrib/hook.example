@@ -1,0 +1,26 @@
+#!/bin/sh
+# Example pomo hook: turn on mako's do-not-disturb mode while a session runs.
+# Install it as ~/.config/pomo/hook and make it executable. The daemon runs it
+# on every event with these variables set:
+#
+#   POMO_EVENT              started, paused, resumed, stopped or completed
+#   POMO_SESSION_ID         session id
+#   POMO_DURATION_SECONDS   session length
+#   POMO_REMAINING_SECONDS  time left
+#   POMO_TAGS               comma-separated tags
+#
+# Hooks run under the systemd user manager, whose environment may lack
+# variables from your desktop session; output goes to the journal
+# (journalctl --user -u pomo).
+#
+# The mode must exist in ~/.config/mako/config, for example:
+#
+#   [mode=do-not-disturb]
+#   invisible=1
+#   [app-name=pomo]
+#   invisible=0
+
+case $POMO_EVENT in
+started | resumed) makoctl mode -a do-not-disturb ;;
+paused | stopped | completed) makoctl mode -r do-not-disturb ;;
+esac
