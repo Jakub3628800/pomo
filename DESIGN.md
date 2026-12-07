@@ -122,10 +122,12 @@ Each call has a timeout, and a hung command is killed with its whole process
 group. Failures are logged to the journal and never affect the timer.
 
 - **notify:** `notify-send`, so it works with any freedesktop notification
-  server. Start, pause and resume notifications expire after 3 s, stop uses
-  the server's default, and completion is critical. Each notification
-  replaces the previous one through `--replace-id`. Bodies are
-  markup-escaped.
+  server. Only a session that runs out is notified: completion, and the
+  `stopped` event at startup for a session that ran out while the daemon
+  was down (the only `stopped` event with no time left). Start, pause,
+  resume and stop follow a command the user just gave. The notification is
+  critical, and replaces the previous one through `--replace-id`. Bodies
+  are markup-escaped.
 - **music:** `playerctl` (MPRIS): play on start and resume, pause on pause,
   stop at the end.
 - **hook:** `$XDG_CONFIG_HOME/pomo/hook`, one executable for all events,

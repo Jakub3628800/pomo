@@ -113,13 +113,31 @@ func TestDispatcherIsolatesHandlers(t *testing.T) {
 	d.Dispatch(Event{Kind: Stopped}) // after Close: dropped, no panic
 }
 
+func TestRanOut(t *testing.T) {
+	for _, c := range []struct {
+		e    Event
+		want bool
+	}{
+		{Event{Kind: Started, Remaining: time.Minute}, false},
+		{Event{Kind: Paused, Remaining: time.Minute}, false},
+		{Event{Kind: Resumed, Remaining: time.Minute}, false},
+		{Event{Kind: Stopped, Remaining: time.Second}, false},
+		{Event{Kind: Stopped}, true},
+		{Event{Kind: Completed}, true},
+	} {
+		if got := ranOut(c.e); got != c.want {
+			t.Errorf("ranOut(%v, %v) = %v", c.e.Kind, c.e.Remaining, got)
+		}
+	}
+}
+
 func TestMessage(t *testing.T) {
 	for _, c := range []struct {
 		e             Event
 		summary, body string
 	}{
-		{Event{Kind: Started, Duration: 25 * time.Minute, Tags: []string{"a", "b"}}, "Pomodoro started", "25 min · a, b"},
-		{Event{Kind: Paused, Remaining: 754 * time.Second}, "Pomodoro paused", "12:34 left"},
+		{Event{Kind: Stopped, Duration: 25 * time.Minute}, "Pomodoro ran out", "25 min · ended while pomo was not running"},
+		{Event{Kind: Completed, Duration: 25 * time.Minute, Tags: []string{"a", "b"}}, "Pomodoro done", "25 min · a, b"},
 		{Event{Kind: Completed, Duration: 50 * time.Minute}, "Pomodoro done", "50 min"},
 	} {
 		if s, b := message(c.e); s != c.summary || b != c.body {

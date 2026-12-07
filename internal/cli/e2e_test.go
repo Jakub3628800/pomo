@@ -228,14 +228,7 @@ func TestCommands(t *testing.T) {
 		}
 	}
 	w.shutdown()
-	want := `notify-send --app-name=pomo --print-id --expire-time=3000 -- Pomodoro started 30 min · deep, work
-notify-send --app-name=pomo --print-id --expire-time=3000 --replace-id=42 -- Pomodoro paused 28:55 left
-notify-send --app-name=pomo --print-id --expire-time=3000 --replace-id=42 -- Pomodoro resumed 28:55 left
-notify-send --app-name=pomo --print-id --expire-time=3000 --replace-id=42 -- Pomodoro paused 28:55 left
-notify-send --app-name=pomo --print-id --expire-time=3000 --replace-id=42 -- Pomodoro resumed 28:55 left
-notify-send --app-name=pomo --print-id --replace-id=42 -- Pomodoro stopped 28:55 left
-notify-send --app-name=pomo --print-id --expire-time=3000 --replace-id=42 -- Pomodoro started 1 min
-notify-send --app-name=pomo --print-id --urgency=critical --replace-id=42 -- Pomodoro done 1 min
+	want := `notify-send --app-name=pomo --print-id --urgency=critical -- Pomodoro done 1 min
 `
 	if got := w.effects(); got != want {
 		t.Errorf("effects:\n%s\nwant:\n%s", got, want)
@@ -348,6 +341,11 @@ func TestDaemonRestart(t *testing.T) {
 	}
 	if list := w.ok("list"); !strings.Contains(list, "cancelled") {
 		t.Errorf("list = %q", list)
+	}
+	w.shutdown()
+	want := "notify-send --app-name=pomo --print-id --urgency=critical -- Pomodoro ran out 10 min · ended while pomo was not running\n"
+	if got := w.effects(); got != want {
+		t.Errorf("effects:\n%s\nwant:\n%s", got, want)
 	}
 }
 

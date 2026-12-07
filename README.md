@@ -68,13 +68,14 @@ sent as a desktop notification.
 | Key | Default | |
 |---|---|---|
 | `default_duration_minutes` | 25 | session length without `-d` |
-| `notifications_enabled` | true | notify on start, pause, resume, stop and completion |
+| `notifications_enabled` | true | notify when a session runs out |
 | `music_control_enabled` | false | `playerctl` play/pause/stop with the session |
 
-Start, pause and resume notifications disappear after 3 seconds. Stop
-notifications stay as long as your notification server's default, and
-completion is sent as critical, which servers usually keep until dismissed.
-Each notification replaces the previous one.
+Only a session that runs out is notified; start, pause, resume and stop are
+not, since you just ran the command. The notification is sent as critical,
+which servers usually keep until dismissed. A session that ran out while the
+daemon was down is notified when the daemon starts again. Each notification
+replaces the previous one.
 
 ### Files
 
