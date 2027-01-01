@@ -74,8 +74,12 @@ func (a *App) followStatus(ctx context.Context, format func(api.State) string) e
 	}
 }
 
+func hasVisibleSession(s api.State) bool {
+	return s.Session != nil && s.Status != api.Idle
+}
+
 func plainStatus(s api.State) string {
-	if s.Session == nil || s.Status == api.Idle {
+	if !hasVisibleSession(s) {
 		return "idle"
 	}
 	line := s.Status + " " + clock(s.Session.Remaining())
@@ -102,7 +106,7 @@ func waybarStatus(s api.State) string {
 		Tooltip    string `json:"tooltip"`
 		Percentage int    `json:"percentage"`
 	}{Alt: api.Idle, Class: api.Idle}
-	if s.Session != nil && s.Status != api.Idle {
+	if hasVisibleSession(s) {
 		sess := s.Session
 		out.Text = clock(sess.Remaining())
 		out.Alt, out.Class = s.Status, s.Status
